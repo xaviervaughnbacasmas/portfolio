@@ -17,8 +17,8 @@ export default function Home() {
     "Git & GitHub",
   ];
 
-  // repos from github
-  const repos = [
+  // projects from github
+  const projects = [
     {
       title: "StudentCard",
       note: "Next.js, React, Tailwind CSS - student card with props and useState",
@@ -55,8 +55,7 @@ export default function Home() {
     <div
       style={{
         minHeight: "100vh",
-        background:
-          "linear-gradient(90deg, #000000 0%, #000000 36%, #0c244d 50%, #1d4ed8 66%, #172554 100%)",
+        background: "linear-gradient(90deg, black 35%, darkblue 52%, blue 80%)",
         color: "#e2e8f0",
         padding: "20px",
       }}
@@ -65,7 +64,7 @@ export default function Home() {
       <div className="max-w-4xl mx-auto flex justify-between items-center border-b border-white/15 pb-3 mb-8 text-sm">
         <span className="font-semibold text-white">Xavier Vaughn Bacasmas</span>
         <div className="flex gap-4 text-sky-300">
-          <a href="#repos" className="underline">Repos</a>
+          <a href="#projects" className="underline">Projects</a>
           <a href="#resume" className="underline">Resume</a>
           <a href="#contact" className="underline">Contact</a>
         </div>
@@ -73,18 +72,18 @@ export default function Home() {
 
       <div className="max-w-4xl mx-auto space-y-10">
         {/* face box + short text */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-6 bg-black/55 border border-white/15 p-5 rounded">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-6 bg-black/50 border border-white/15 p-5 rounded">
           <div>
             <h1 className="text-2xl font-bold text-white mb-2">
-              Xavier Vaughn A. Bacasmas
+              Xavier Vaughn Bacasmas
             </h1>
             <p className="text-sm text-slate-300 max-w-md">
-              Draft portfolio.
+              Draft portfolio. Doing Android apps with Firebase and basic web pages with Next.js. Still unfinished.
             </p>
           </div>
 
           {/* put face photo in public/profile.jpg */}
-          <div className="border border-sky-300/50 bg-black/70 p-1.5 rounded">
+          <div className="border border-sky-300/50 bg-black/60 p-1.5 rounded">
             <img
               src="/profile.jpg"
               alt="face photo"
@@ -94,7 +93,7 @@ export default function Home() {
         </div>
 
         {/* skills */}
-        <div className="bg-black/55 border border-white/15 p-5 rounded">
+        <div className="bg-black/50 border border-white/15 p-5 rounded">
           <h2 className="text-lg font-semibold text-white mb-3">Skills</h2>
           <div className="flex flex-wrap gap-2">
             {skills.map((sk) => (
@@ -108,19 +107,19 @@ export default function Home() {
           </div>
         </div>
 
-        {/* github repos */}
-        <div id="repos" className="bg-black/55 border border-white/15 p-5 rounded">
-          <h2 className="text-lg font-semibold text-white mb-3">Repositories</h2>
+        {/* projects */}
+        <div id="projects" className="bg-black/50 border border-white/15 p-5 rounded">
+          <h2 className="text-lg font-semibold text-white mb-3">Projects</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {repos.map((r) => (
+            {projects.map((p) => (
               <div
-                key={r.title}
-                className="bg-black/65 border border-white/10 p-3.5 rounded"
+                key={p.title}
+                className="bg-black/60 border border-white/10 p-3.5 rounded"
               >
-                <div className="font-semibold text-sm text-white">{r.title}</div>
-                <p className="text-xs text-slate-300 mt-1 mb-2">{r.note}</p>
+                <div className="font-semibold text-sm text-white">{p.title}</div>
+                <p className="text-xs text-slate-300 mt-1 mb-2">{p.note}</p>
                 <a
-                  href={r.url}
+                  href={p.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs text-sky-300 underline"
@@ -133,14 +132,14 @@ export default function Home() {
         </div>
 
         {/* resume image box */}
-        <div id="resume" className="bg-black/55 border border-white/15 p-5 rounded">
+        <div id="resume" className="bg-black/50 border border-white/15 p-5 rounded">
           <h2 className="text-lg font-semibold text-white mb-1">Resume</h2>
           <p className="text-xs text-slate-300 mb-3">
             put image at public/resume.png (click to view bigger)
           </p>
           <div
             onClick={() => setOpenRes(true)}
-            className="border border-dashed border-sky-300/60 bg-black/65 p-3 rounded max-w-md cursor-pointer"
+            className="border border-dashed border-sky-300/60 bg-black/60 p-3 rounded max-w-md cursor-pointer"
           >
             <img
               src="/resume.png"
@@ -151,7 +150,7 @@ export default function Home() {
         </div>
 
         {/* contact - TODO fix spacing later */}
-        <div id="contact" className="bg-black/55 border border-white/15 p-5 rounded text-sm">
+        <div id="contact" className="bg-black/50 border border-white/15 p-5 rounded text-sm">
           <h2 className="text-lg font-semibold text-white mb-2">Contact</h2>
           <p className="text-slate-300 text-xs mb-3">
             Email: replace_with_email@gmail.com
@@ -185,7 +184,7 @@ export default function Home() {
           onClick={() => setOpenRes(false)}
           className="fixed inset-0 bg-black/85 flex items-center justify-center p-4"
         >
-          <div className="bg-[#081120] border border-sky-400/40 p-3 rounded max-w-2xl max-h-[90vh] overflow-auto">
+          <div className="bg-black border border-sky-400/40 p-3 rounded max-w-2xl max-h-[90vh] overflow-auto">
             <button
               onClick={() => setOpenRes(false)}
               className="text-xs text-sky-300 underline mb-2 block"
