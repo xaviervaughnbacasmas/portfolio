@@ -24,7 +24,6 @@ export default function Image() {
           display: "flex",
           backgroundColor: "#0d0d1a",
           padding: "48px",
-          fontFamily: "monospace",
         }}
       >
         <div
@@ -40,7 +39,7 @@ export default function Image() {
             padding: "48px 56px",
           }}
         >
-          {/* Top Arcade HUD */}
+          {/* Top HUD */}
           <div
             style={{
               display: "flex",
@@ -75,26 +74,20 @@ export default function Image() {
                 color: "#0d0d1a",
                 padding: "8px 18px",
                 fontSize: 20,
-                fontWeight: 800,
+                fontWeight: 700,
               }}
             >
               PORTFOLIO QUEST
             </div>
           </div>
 
-          {/* Center Title & Stack */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "18px",
-            }}
-          >
+          {/* Title & stack */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
             <div
               style={{
                 display: "flex",
                 fontSize: 56,
-                fontWeight: 900,
+                fontWeight: 700,
                 color: "#ffffff",
                 lineHeight: 1.1,
               }}
@@ -106,20 +99,14 @@ export default function Image() {
               style={{
                 display: "flex",
                 fontSize: 30,
-                fontWeight: 600,
+                fontWeight: 400,
                 color: "#00f0ff",
               }}
             >
-              Mobile &amp; Web Developer • CRUD-Centered Interfaces
+              Mobile & Web Developer • CRUD-Centered Interfaces
             </div>
 
-            <div
-              style={{
-                display: "flex",
-                gap: "14px",
-                marginTop: "10px",
-              }}
-            >
+            <div style={{ display: "flex", gap: "14px", marginTop: "10px" }}>
               {tags.map((tag) => (
                 <div
                   key={tag.label}
@@ -139,7 +126,7 @@ export default function Image() {
             </div>
           </div>
 
-          {/* Bottom Footer */}
+          {/* Footer */}
           <div
             style={{
               display: "flex",
