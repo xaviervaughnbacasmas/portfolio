@@ -105,6 +105,232 @@ const FLOORS = [
   { id: "floor-4", label: "F4", name: "COMMS" },
 ];
 
+const SPRITES = {
+  invaderA: [
+    "00100000100",
+    "00010001000",
+    "00111111100",
+    "01101110110",
+    "11111111111",
+    "10111111101",
+    "10100000101",
+    "00011011000",
+  ],
+  invaderB: [
+    "00100000100",
+    "10010001001",
+    "10111111101",
+    "11101110111",
+    "11111111111",
+    "01111111110",
+    "00100000100",
+    "01000000010",
+  ],
+  ghost: [
+    "00111100",
+    "01111110",
+    "11011011",
+    "11011011",
+    "11111111",
+    "11111111",
+    "11111111",
+    "10100101",
+  ],
+  chomperOpen: [
+    "0011100",
+    "0111110",
+    "1111000",
+    "1110000",
+    "1111000",
+    "0111110",
+    "0011100",
+  ],
+  chomperClosed: [
+    "0011100",
+    "0111110",
+    "1111111",
+    "1111111",
+    "1111111",
+    "0111110",
+    "0011100",
+  ],
+  ship: [
+    "0001000",
+    "0011100",
+    "0011100",
+    "0111110",
+    "1101011",
+    "1111111",
+    "1001001",
+  ],
+};
+
+function drawSprite(
+  ctx: CanvasRenderingContext2D,
+  grid: string[],
+  x: number,
+  y: number,
+  pixelSize: number,
+  color: string,
+  flipX = false
+) {
+  ctx.fillStyle = color;
+  const cols = grid[0].length;
+  for (let r = 0; r < grid.length; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (grid[r][c] === "1") {
+        const drawCol = flipX ? cols - 1 - c : c;
+        ctx.fillRect(
+          Math.floor(x + drawCol * pixelSize),
+          Math.floor(y + r * pixelSize),
+          pixelSize,
+          pixelSize
+        );
+      }
+    }
+  }
+}
+
+function ArcadeBackground() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let animId: number;
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const handleResize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    };
+    window.addEventListener("resize", handleResize);
+
+    const colors = ["#00f0ff", "#39ff14", "#ffd700", "#ff2a85", "#e8e8ff"];
+
+    const particles = Array.from({ length: 55 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      size: Math.random() > 0.8 ? 4 : 2,
+      speedY: 0.15 + Math.random() * 0.4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 0.2 + Math.random() * 0.5,
+      twinkleSpeed: 0.01 + Math.random() * 0.025,
+      phase: Math.random() * Math.PI * 2,
+    }));
+
+    type SpriteKind = "invader" | "ghost" | "chomper" | "ship";
+    const spriteConfigs: { kind: SpriteKind; color: string }[] = [
+      { kind: "invader", color: "#39ff14" },
+      { kind: "invader", color: "#00f0ff" },
+      { kind: "ghost", color: "#ff2a85" },
+      { kind: "ghost", color: "#00f0ff" },
+      { kind: "chomper", color: "#ffd700" },
+      { kind: "ship", color: "#e8e8ff" },
+      { kind: "invader", color: "#ffd700" },
+      { kind: "ghost", color: "#ff2a85" },
+    ];
+
+    const actors = spriteConfigs.map((cfg, i) => {
+      const dir = i % 2 === 0 ? 1 : -1;
+      return {
+        kind: cfg.kind,
+        color: cfg.color,
+        x: Math.random() * width,
+        y: 80 + ((i * 115) % Math.max(300, height - 120)),
+        vx: dir * (0.35 + Math.random() * 0.45),
+        pixelSize: 3,
+        bobPhase: Math.random() * Math.PI * 2,
+        bobSpeed: 0.02 + Math.random() * 0.02,
+      };
+    });
+
+    let gridOffset = 0;
+    const gridSize = 48;
+    let frameCount = 0;
+
+    const render = () => {
+      frameCount++;
+      ctx.clearRect(0, 0, width, height);
+
+      gridOffset = (gridOffset + 0.25) % gridSize;
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.05)";
+      ctx.lineWidth = 1;
+
+      for (let x = 0; x < width; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+      for (let y = gridOffset; y < height; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      for (const p of particles) {
+        p.y -= p.speedY;
+        p.phase += p.twinkleSpeed;
+        if (p.y < -10) {
+          p.y = height + 10;
+          p.x = Math.random() * width;
+        }
+
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.alpha * (0.5 + 0.5 * Math.sin(p.phase));
+        ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
+      }
+
+      const toggleFrame = Math.floor(frameCount / 22) % 2 === 0;
+      ctx.globalAlpha = 0.22;
+
+      for (const a of actors) {
+        a.x += a.vx;
+        a.bobPhase += a.bobSpeed;
+        const yOffset = Math.sin(a.bobPhase) * 6;
+
+        if (a.vx > 0 && a.x > width + 50) a.x = -50;
+        if (a.vx < 0 && a.x < -50) a.x = width + 50;
+
+        let grid = SPRITES.ghost;
+        if (a.kind === "invader") {
+          grid = toggleFrame ? SPRITES.invaderA : SPRITES.invaderB;
+        } else if (a.kind === "chomper") {
+          grid = toggleFrame ? SPRITES.chomperOpen : SPRITES.chomperClosed;
+        } else if (a.kind === "ship") {
+          grid = SPRITES.ship;
+        }
+
+        drawSprite(ctx, grid, a.x, a.y + yOffset, a.pixelSize, a.color, a.vx < 0);
+      }
+
+      ctx.globalAlpha = 1;
+      animId = requestAnimationFrame(render);
+    };
+
+    render();
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="fixed inset-0 z-0 pointer-events-none"
+    />
+  );
+}
+
 export default function PixelPortfolio() {
   const [sfxOn, setSfxOn] = useState(false);
   const [filter, setFilter] = useState<Category>("ALL");
@@ -158,7 +384,9 @@ export default function PixelPortfolio() {
     filter === "ALL" ? REPOS : REPOS.filter((r) => r.category === filter);
 
   return (
-    <div className="min-h-screen bg-pixel-grid relative overflow-x-hidden pr-14 sm:pr-20">
+    <div className="min-h-screen bg-[#0d0d1a] relative overflow-x-hidden pr-14 sm:pr-20">
+      <ArcadeBackground />
+
       {/* TOP HUD */}
       <header className="sticky top-0 z-40 bg-[#0d0d1a]/95 border-b-4 border-[#2a2a4a] px-4 py-3">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
@@ -265,7 +493,7 @@ export default function PixelPortfolio() {
       </aside>
 
       {/* MAIN CONTENT */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-24">
+      <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-24">
         {/* FLOOR 1: PROFILE */}
         <section id="floor-1" className="scroll-mt-24 pt-4">
           <div className="pixel-box-cyan bg-[#14142b] p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
