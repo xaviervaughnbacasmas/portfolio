@@ -4,30 +4,50 @@ import React, { useState, useEffect, useRef } from "react";
 
 type Category = "ALL" | "MOBILE" | "WEB" | "ACADEMIC";
 
-interface RepoItem {
+const PROFILE = {
+  name: "XAVIER VAUGHN",
+  fullName: "XAVIER VAUGHN BACASMAS",
+  role: "Mobile & Web Developer",
+  location: "Davao City, Philippines",
+  github: "xaviervaughnbacasmas",
+  gmail: "xaviervbacasmas@gmail.com",
+  facebookUrl: "https://www.facebook.com/xavier.bacasmas",
+  facebookHandle: "fb.com/xavier.bacasmas",
+};
+
+const TECH_STACK = [
+  {
+    category: "LANGUAGES",
+    color: "text-[#00f0ff]",
+    items: ["Java", "Kotlin", "TypeScript", "JavaScript", "HTML", "CSS", "SQL"],
+  },
+  {
+    category: "FRAMEWORKS & LIBRARIES",
+    color: "text-[#39ff14]",
+    items: ["Android SDK", "Next.js", "React", "Tailwind CSS"],
+  },
+  {
+    category: "TOOLS & CLOUD",
+    color: "text-[#ffd700]",
+    items: ["Firebase Auth", "Cloud Firestore", "Git", "GitHub", "Vercel"],
+  },
+];
+
+const REPOS: {
   id: number;
   name: string;
   category: Exclude<Category, "ALL">;
   desc: string;
   lang: string;
-  stars: number;
   url: string;
-}
-
-const GITHUB_USERNAME = "xaviervaughnbacasmas";
-const GMAIL_ADDRESS = "xaviervbacasmas@gmail.com";
-const FACEBOOK_URL = "https://www.facebook.com/xavier.bacasmas";
-const FACEBOOK_HANDLE = "fb.com/xavier.bacasmas";
-
-const INITIAL_REPOS: RepoItem[] = [
+}[] = [
   {
     id: 1,
     name: "xavier-project",
     category: "WEB",
     desc: "Personal development project showcasing core web and software engineering work.",
     lang: "Project",
-    stars: 0,
-    url: "https://github.com/xaviervaughnbacasmas/xavier-project",
+    url: `https://github.com/${PROFILE.github}/xavier-project`,
   },
   {
     id: 2,
@@ -35,8 +55,7 @@ const INITIAL_REPOS: RepoItem[] = [
     category: "ACADEMIC",
     desc: "Human-Computer Interaction project focused on intuitive interface design and usability.",
     lang: "UI / UX",
-    stars: 0,
-    url: "https://github.com/xaviervaughnbacasmas/HCI-XAVIER-PROJECT",
+    url: `https://github.com/${PROFILE.github}/HCI-XAVIER-PROJECT`,
   },
   {
     id: 3,
@@ -44,8 +63,7 @@ const INITIAL_REPOS: RepoItem[] = [
     category: "ACADEMIC",
     desc: "CC103 coursework project implementing structured programming and core logic.",
     lang: "Coursework",
-    stars: 0,
-    url: "https://github.com/xaviervaughnbacasmas/cc103-project",
+    url: `https://github.com/${PROFILE.github}/cc103-project`,
   },
   {
     id: 4,
@@ -53,35 +71,23 @@ const INITIAL_REPOS: RepoItem[] = [
     category: "MOBILE",
     desc: "Digital student ID card application for organizing and displaying student details.",
     lang: "App",
-    stars: 0,
-    url: "https://github.com/xaviervaughnbacasmas/StudentCard",
+    url: `https://github.com/${PROFILE.github}/StudentCard`,
   },
   {
     id: 5,
-    name: "fast_note",
-    category: "MOBILE",
-    desc: "Lightweight note-taking app built for quick capture and fast daily workflows.",
-    lang: "App",
-    stars: 0,
-    url: "https://github.com/xaviervaughnbacasmas/fast_note",
-  },
-  {
-    id: 6,
     name: "Anrdroid-Firestore-Authentication",
     category: "MOBILE",
     desc: "Android application integrating Firebase Authentication and Cloud Firestore.",
     lang: "Android",
-    stars: 0,
-    url: "https://github.com/xaviervaughnbacasmas/Anrdroid-Firestore-Authentication",
+    url: `https://github.com/${PROFILE.github}/Anrdroid-Firestore-Authentication`,
   },
   {
-    id: 7,
+    id: 6,
     name: "MyNotes-App",
     category: "MOBILE",
     desc: "Personal notes management app with clean CRUD functionality and structured storage.",
     lang: "Mobile",
-    stars: 0,
-    url: "https://github.com/xaviervaughnbacasmas/MyNotes-App",
+    url: `https://github.com/${PROFILE.github}/MyNotes-App`,
   },
 ];
 
@@ -102,62 +108,21 @@ const FLOORS = [
 export default function PixelPortfolio() {
   const [sfxOn, setSfxOn] = useState(false);
   const [filter, setFilter] = useState<Category>("ALL");
-  const [repos, setRepos] = useState<RepoItem[]>(INITIAL_REPOS);
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [fastNoteImgError, setFastNoteImgError] = useState(false);
 
-  // Elevator scroll state
   const [scrollPct, setScrollPct] = useState(0);
   const [scrollDir, setScrollDir] = useState<"UP" | "DOWN" | "IDLE">("IDLE");
   const [currentFloor, setCurrentFloor] = useState(1);
   const lastScrollY = useRef(0);
   const idleTimer = useRef<NodeJS.Timeout | null>(null);
 
-  // Hydrate your 7 repos with live GitHub metadata (stars, language, description)
-  useEffect(() => {
-    fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!Array.isArray(data)) return;
-        const repoMap = new Map(
-          data.map(
-            (r: {
-              name: string;
-              description: string | null;
-              language: string | null;
-              stargazers_count: number;
-            }) => [r.name.toLowerCase(), r]
-          )
-        );
-
-        setRepos((prev) =>
-          prev.map((item) => {
-            const live = repoMap.get(item.name.toLowerCase());
-            if (!live) return item;
-            return {
-              ...item,
-              desc: live.description || item.desc,
-              lang: live.language || item.lang,
-              stars: live.stargazers_count ?? item.stars,
-            };
-          })
-        );
-      })
-      .catch(() => {
-        // Silently keep fallback data if offline or rate-limited
-      });
-  }, []);
-
-  // 8-bit Web Audio beep
   const playBeep = (freq = 520, duration = 0.06) => {
     if (!sfxOn || typeof window === "undefined") return;
     try {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext })
-          .webkitAudioContext;
-      const ctx = new AudioCtx();
+      const ctx = new window.AudioContext();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "square";
@@ -167,63 +132,34 @@ export default function PixelPortfolio() {
       gain.connect(ctx.destination);
       osc.start();
       osc.stop(ctx.currentTime + duration);
-    } catch {
-      // Ignore audio errors if blocked
-    }
+    } catch {}
   };
 
   useEffect(() => {
-    const handleScroll = () => {
+    const onScroll = () => {
       const y = window.scrollY;
-      const maxScroll =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const pct =
-        maxScroll > 0 ? Math.min(100, Math.max(0, (y / maxScroll) * 100)) : 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0;
 
       setScrollPct(pct);
-      setScrollDir(
-        y > lastScrollY.current
-          ? "DOWN"
-          : y < lastScrollY.current
-          ? "UP"
-          : "IDLE"
-      );
+      setScrollDir(y > lastScrollY.current ? "DOWN" : y < lastScrollY.current ? "UP" : "IDLE");
       lastScrollY.current = y;
-
-      if (pct < 25) setCurrentFloor(1);
-      else if (pct < 58) setCurrentFloor(2);
-      else if (pct < 82) setCurrentFloor(3);
-      else setCurrentFloor(4);
+      setCurrentFloor(pct < 25 ? 1 : pct < 58 ? 2 : pct < 82 ? 3 : 4);
 
       if (idleTimer.current) clearTimeout(idleTimer.current);
       idleTimer.current = setTimeout(() => setScrollDir("IDLE"), 180);
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setAvatarUrl(URL.createObjectURL(file));
-      playBeep(700, 0.08);
-    }
-  };
-
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(GMAIL_ADDRESS);
-    setCopiedEmail(true);
-    playBeep(880, 0.08);
-    setTimeout(() => setCopiedEmail(false), 2000);
-  };
-
   const filteredRepos =
-    filter === "ALL" ? repos : repos.filter((r) => r.category === filter);
+    filter === "ALL" ? REPOS : REPOS.filter((r) => r.category === filter);
 
   return (
     <div className="min-h-screen bg-pixel-grid relative overflow-x-hidden pr-14 sm:pr-20">
-      {/* TOP ARCADE HUD */}
+      {/* TOP HUD */}
       <header className="sticky top-0 z-40 bg-[#0d0d1a]/95 border-b-4 border-[#2a2a4a] px-4 py-3">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -262,12 +198,11 @@ export default function PixelPortfolio() {
         </div>
       </header>
 
-      {/* STICKMAN ELEVATOR SCROLL TRACKER (FIXED RIGHT) */}
+      {/* STICKMAN ELEVATOR TRACKER */}
       <aside
         aria-label="Elevator Scroll Indicator"
         className="fixed right-2 sm:right-4 top-20 bottom-4 w-12 sm:w-16 z-30 flex flex-col items-center bg-[#121226]/90 border-2 border-[#3a3a6a] py-2 select-none"
       >
-        {/* Floor Display LED */}
         <div className="font-pixel text-[9px] sm:text-[10px] bg-black text-[#39ff14] px-1.5 py-1 border border-[#3a3a6a] mb-2 text-center w-10 sm:w-12">
           F{currentFloor}
           <span className="ml-0.5 text-[#ffd700]">
@@ -275,11 +210,9 @@ export default function PixelPortfolio() {
           </span>
         </div>
 
-        {/* Elevator Shaft */}
         <div className="relative flex-1 w-full flex justify-center overflow-hidden">
           <div className="w-0.5 h-full bg-[#4a4a7a]" />
 
-          {/* Clickable Floor Markers */}
           <div className="absolute inset-y-2 left-0.5 flex flex-col justify-between">
             {FLOORS.map((f, idx) => (
               <a
@@ -294,13 +227,11 @@ export default function PixelPortfolio() {
             ))}
           </div>
 
-          {/* Moving Elevator Car + Stickman */}
           <div
             className="absolute w-9 sm:w-12 h-14 sm:h-16 bg-[#1e1e3f] border-2 border-[#ffd700] flex flex-col items-center justify-end pb-1 transition-all duration-100 ease-out shadow-md"
             style={{ top: `calc(${scrollPct}% - ${scrollPct * 0.64}px)` }}
           >
             <div className="w-4 h-1 bg-[#00f0ff] mb-auto mt-0.5" />
-
             <svg
               viewBox="0 0 24 32"
               className="w-6 h-8 sm:w-8 sm:h-10 stroke-[#e8e8ff]"
@@ -335,16 +266,16 @@ export default function PixelPortfolio() {
 
       {/* MAIN CONTENT */}
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-24">
-        {/* FLOOR 1: PLAYER PROFILE */}
+        {/* FLOOR 1: PROFILE */}
         <section id="floor-1" className="scroll-mt-24 pt-4">
           <div className="pixel-box-cyan bg-[#14142b] p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            {/* Avatar / Face Frame */}
-            <div className="md:col-span-4 flex flex-col items-center gap-4">
-              <div className="w-44 h-44 sm:w-52 sm:h-52 pixel-box bg-[#0d0d1a] overflow-hidden flex items-center justify-center relative">
-                {avatarUrl ? (
+            <div className="md:col-span-4 flex flex-col items-center">
+              <div className="w-44 h-44 sm:w-52 sm:h-52 pixel-box bg-[#0d0d1a] overflow-hidden flex items-center justify-center">
+                {!avatarError ? (
                   <img
-                    src={avatarUrl}
+                    src="/profile.jpg"
                     alt="Xavier Portrait"
+                    onError={() => setAvatarError(true)}
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -356,30 +287,19 @@ export default function PixelPortfolio() {
                   </div>
                 )}
               </div>
-
-              <label className="pixel-btn bg-[#1f1f3d] text-[#ffd700] font-pixel text-[10px] px-3 py-2 cursor-pointer">
-                UPLOAD PHOTO
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoUpload}
-                  className="hidden"
-                />
-              </label>
             </div>
 
-            {/* Bio & Stats */}
             <div className="md:col-span-8 space-y-4">
               <p className="font-pixel text-xs text-[#39ff14]">
                 &gt; FLOOR 1 // CHARACTER SELECT
               </p>
               <h1 className="font-pixel text-2xl sm:text-3xl leading-snug text-white">
                 HI, I&apos;M{" "}
-                <span className="text-[#00f0ff]">XAVIER VAUGHN</span>
+                <span className="text-[#00f0ff]">{PROFILE.name}</span>
               </h1>
               <p className="text-2xl text-[#c8c8ee] leading-relaxed">
                 Developer building mobile apps, web projects, and clean
-                human-centered interfaces.
+                CRUD-centered interfaces.
               </p>
 
               <div className="flex flex-wrap gap-4 pt-3">
@@ -402,19 +322,86 @@ export default function PixelPortfolio() {
           </div>
         </section>
 
-        {/* FLOOR 2: GITHUB QUEST LOG */}
-        <section id="floor-2" className="scroll-mt-24 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        {/* FLOOR 2: FEATURED CREATION & OTHER REPOS */}
+        <section id="floor-2" className="scroll-mt-24 space-y-8">
+          {/* FAST NOTE SPOTLIGHT */}
+          <div className="border-4 border-[#ffd700] bg-[#161633] p-6 sm:p-8 shadow-[6px_6px_0_#000]">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <span className="font-pixel text-[10px] sm:text-xs bg-[#ffd700] text-[#0d0d1a] px-3 py-1.5">
+                ★ BEST CREATION TO DATE
+              </span>
+              <span className="font-pixel text-[10px] text-[#39ff14]">
+                ANDROID APP
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div className="md:col-span-5">
+                <div className="pixel-box bg-[#0d0d1a] h-80 sm:h-96 w-full p-2 overflow-hidden flex items-center justify-center">
+                  {!fastNoteImgError ? (
+                    <img
+                      src="/fastnote.jpg"
+                      alt="Fast Note Android App Preview"
+                      onError={() => setFastNoteImgError(true)}
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <div className="text-center p-4 space-y-2">
+                      <div className="font-pixel text-xs text-[#ffd700]">
+                        FASTNOTE.JPG
+                      </div>
+                      <p className="text-base text-[#a0a0cc]">
+                        Drop fastnote.jpg into public/
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="md:col-span-7 space-y-4">
+                <h2 className="font-pixel text-xl sm:text-2xl text-[#00f0ff]">
+                  FAST NOTE
+                </h2>
+                <p className="text-2xl text-[#e0e0ff] leading-relaxed">
+                  A simple, lightweight Android notes app designed for quick
+                  capture and distraction-free daily note-taking.
+                </p>
+                <div className="flex flex-wrap gap-2 font-pixel text-[9px]">
+                  {["ANDROID", "QUICK CAPTURE", "CLEAN UI"].map((tag) => (
+                    <span
+                      key={tag}
+                      className="bg-[#0d0d1a] border border-[#3a3a6a] text-[#00f0ff] px-2.5 py-1"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <div className="pt-2">
+                  <a
+                    href={`https://github.com/${PROFILE.github}/fast_note`}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => playBeep(720)}
+                    className="pixel-btn inline-block bg-[#ffd700] text-[#0d0d1a] font-pixel text-xs px-5 py-3.5"
+                  >
+                    VIEW FAST NOTE ▶
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* OTHER REPOSITORIES */}
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
             <div>
               <p className="font-pixel text-xs text-[#ffd700]">
                 &gt; FLOOR 2 // GITHUB QUEST LOG
               </p>
               <h2 className="font-pixel text-xl sm:text-2xl mt-2">
-                MY REPOSITORIES ({filteredRepos.length})
+                OTHER REPOSITORIES ({filteredRepos.length})
               </h2>
             </div>
 
-            {/* Category Filters */}
             <div className="flex flex-wrap gap-2">
               {(["ALL", "MOBILE", "WEB", "ACADEMIC"] as Category[]).map(
                 (cat) => (
@@ -448,17 +435,12 @@ export default function PixelPortfolio() {
                 className="group pixel-box bg-[#14142b] p-6 flex flex-col justify-between transition-transform hover:-translate-y-1 hover:border-[#00f0ff]"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    <span className="font-pixel text-[11px] sm:text-xs text-[#00f0ff] group-hover:text-[#ffd700] break-all leading-relaxed">
-                      <span className="inline-block mr-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                        ▶
-                      </span>
-                      {repo.name}
+                  <span className="block font-pixel text-[11px] sm:text-xs text-[#00f0ff] group-hover:text-[#ffd700] break-all leading-relaxed mb-3">
+                    <span className="inline-block mr-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                      ▶
                     </span>
-                    <span className="text-lg text-[#ffd700] shrink-0">
-                      ★ {repo.stars}
-                    </span>
-                  </div>
+                    {repo.name}
+                  </span>
                   <p className="text-xl text-[#c8c8ee] mb-4">{repo.desc}</p>
                 </div>
 
@@ -471,7 +453,7 @@ export default function PixelPortfolio() {
           </div>
         </section>
 
-        {/* FLOOR 3: CHARACTER SHEET / RESUME */}
+        {/* FLOOR 3: TECH STACK & RESUME */}
         <section id="floor-3" className="scroll-mt-24 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -479,7 +461,7 @@ export default function PixelPortfolio() {
                 &gt; FLOOR 3 // CHARACTER SHEET
               </p>
               <h2 className="font-pixel text-xl sm:text-2xl mt-2">
-                SKILLS &amp; RESUME
+                TECH STACK &amp; RESUME
               </h2>
             </div>
 
@@ -494,7 +476,7 @@ export default function PixelPortfolio() {
                 VIEW FULL RESUME
               </button>
               <a
-                href="/resume.pdf"
+                href="/xavier_resume.pdf"
                 download
                 onClick={() => playBeep(720)}
                 className="pixel-btn bg-[#14142b] text-[#00f0ff] font-pixel text-[10px] px-4 py-2.5"
@@ -504,8 +486,36 @@ export default function PixelPortfolio() {
             </div>
           </div>
 
+          {/* SEGREGATED LANGUAGES, FRAMEWORKS & TOOLS */}
+          <div className="pixel-box bg-[#14142b] p-6 space-y-5">
+            <h3 className="font-pixel text-xs text-[#00f0ff]">
+              TECH ARSENAL // ENCOUNTERED STACK
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {TECH_STACK.map((group) => (
+                <div
+                  key={group.category}
+                  className="bg-[#0d0d1a] border-2 border-[#2a2a4a] p-4 space-y-3"
+                >
+                  <p className={`font-pixel text-[10px] ${group.color}`}>
+                    {group.category}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {group.items.map((item) => (
+                      <span
+                        key={item}
+                        className="text-lg bg-[#14142b] border border-[#3a3a6a] text-[#e8e8ff] px-2.5 py-0.5"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Skill Bars */}
             <div className="pixel-box bg-[#14142b] p-6 space-y-5">
               <h3 className="font-pixel text-xs text-[#ffd700]">
                 SKILL STATS (HP / MP)
@@ -526,7 +536,6 @@ export default function PixelPortfolio() {
               ))}
             </div>
 
-            {/* Experience Timeline */}
             <div className="pixel-box bg-[#14142b] p-6 space-y-5">
               <h3 className="font-pixel text-xs text-[#00f0ff]">
                 QUEST HISTORY
@@ -537,22 +546,23 @@ export default function PixelPortfolio() {
                     PRESENT
                   </p>
                   <p className="text-2xl text-white">
-                    Web &amp; Mobile Developer
+                    Mobile &amp; Web Developer
                   </p>
                   <p className="text-lg text-[#a0a0cc]">
-                    Building Android, Firebase, and Next.js applications.
+                    Building Android, Firebase, and Next.js applications with a
+                    focus on clean functionality and fast workflows.
                   </p>
                 </div>
                 <div>
                   <p className="font-pixel text-[10px] text-[#ffd700]">
-                    COURSEWORK
+                    UI / UX &amp; SOFTWARE
                   </p>
                   <p className="text-2xl text-white">
                     HCI &amp; Software Engineering
                   </p>
                   <p className="text-lg text-[#a0a0cc]">
-                    Focused on usability, clean architecture, and real-world
-                    apps.
+                    Focused on usability, structured programming, and
+                    human-centered interface design.
                   </p>
                 </div>
               </div>
@@ -560,7 +570,7 @@ export default function PixelPortfolio() {
           </div>
         </section>
 
-        {/* FLOOR 4: COMMS TERMINAL */}
+        {/* FLOOR 4: COMMS */}
         <section id="floor-4" className="scroll-mt-24 space-y-6 pb-12">
           <div>
             <p className="font-pixel text-xs text-[#ff2a85]">
@@ -572,17 +582,16 @@ export default function PixelPortfolio() {
           </div>
 
           <div className="pixel-box bg-[#14142b] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-5">
-            {/* Gmail */}
             <div className="pixel-box bg-[#0d0d1a] p-5 flex flex-col justify-between gap-4">
               <div>
                 <p className="font-pixel text-xs text-[#ff2a85] mb-2">GMAIL</p>
                 <p className="text-xl text-[#c8c8ee] break-all">
-                  {GMAIL_ADDRESS}
+                  {PROFILE.gmail}
                 </p>
               </div>
               <div className="flex gap-2">
                 <a
-                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${GMAIL_ADDRESS}&su=Portfolio%20Inquiry`}
+                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${PROFILE.gmail}&su=Portfolio%20Inquiry`}
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => playBeep(600)}
@@ -591,7 +600,12 @@ export default function PixelPortfolio() {
                   SEND GMAIL
                 </a>
                 <button
-                  onClick={handleCopyEmail}
+                  onClick={() => {
+                    navigator.clipboard.writeText(PROFILE.gmail);
+                    setCopiedEmail(true);
+                    playBeep(880, 0.08);
+                    setTimeout(() => setCopiedEmail(false), 2000);
+                  }}
                   className="pixel-btn bg-[#1f1f3d] text-[#ffd700] font-pixel text-[10px] px-3 py-2 cursor-pointer"
                 >
                   {copiedEmail ? "COPIED!" : "COPY"}
@@ -599,18 +613,17 @@ export default function PixelPortfolio() {
               </div>
             </div>
 
-            {/* Facebook */}
             <div className="pixel-box bg-[#0d0d1a] p-5 flex flex-col justify-between gap-4">
               <div>
                 <p className="font-pixel text-xs text-[#00f0ff] mb-2">
                   FACEBOOK
                 </p>
                 <p className="text-xl text-[#c8c8ee] break-all">
-                  {FACEBOOK_HANDLE}
+                  {PROFILE.facebookHandle}
                 </p>
               </div>
               <a
-                href={FACEBOOK_URL}
+                href={PROFILE.facebookUrl}
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => playBeep(600)}
@@ -620,16 +633,15 @@ export default function PixelPortfolio() {
               </a>
             </div>
 
-            {/* GitHub */}
             <div className="pixel-box bg-[#0d0d1a] p-5 flex flex-col justify-between gap-4">
               <div>
                 <p className="font-pixel text-xs text-[#39ff14] mb-2">GITHUB</p>
                 <p className="text-xl text-[#c8c8ee] break-all">
-                  github.com/{GITHUB_USERNAME}
+                  github.com/{PROFILE.github}
                 </p>
               </div>
               <a
-                href={`https://github.com/${GITHUB_USERNAME}`}
+                href={`https://github.com/${PROFILE.github}`}
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => playBeep(600)}
@@ -645,10 +657,10 @@ export default function PixelPortfolio() {
       {/* RESUME MODAL */}
       {resumeOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="pixel-box-cyan bg-[#14142b] max-w-2xl w-full p-6 sm:p-8 space-y-4 max-h-[85vh] overflow-y-auto">
+          <div className="pixel-box-cyan bg-[#14142b] max-w-2xl w-full p-6 sm:p-8 space-y-5 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b-2 border-[#3a3a6a] pb-3">
               <h3 className="font-pixel text-sm text-[#00f0ff]">
-                RESUME // XAVIER VAUGHN
+                RESUME // {PROFILE.name}
               </h3>
               <button
                 onClick={() => setResumeOpen(false)}
@@ -657,16 +669,63 @@ export default function PixelPortfolio() {
                 X
               </button>
             </div>
-            <p className="text-2xl text-white">
-              Xavier Vaughn Bacasmas — Developer
-            </p>
-            <p className="text-xl text-[#c8c8ee]">
-              Place your `resume.pdf` file inside the `public/` folder of your
-              Next.js project so the Download PDF button works automatically.
-            </p>
-            <div className="pt-2">
+
+            <div>
+              <p className="text-2xl text-white">{PROFILE.fullName}</p>
+              <p className="text-lg text-[#39ff14]">
+                {PROFILE.role} • {PROFILE.location}
+              </p>
+              <p className="text-base text-[#a0a0cc]">
+                {PROFILE.gmail} • github.com/{PROFILE.github}
+              </p>
+            </div>
+
+            <div className="space-y-2 border-t-2 border-[#2a2a4a] pt-4">
+              <p className="font-pixel text-[10px] text-[#ffd700]">
+                TECHNICAL SKILLS
+              </p>
+              {TECH_STACK.map((group) => (
+                <p key={group.category} className="text-lg text-[#c8c8ee]">
+                  <span className={group.color}>{group.category}:</span>{" "}
+                  {group.items.join(", ")}
+                </p>
+              ))}
+            </div>
+
+            <div className="space-y-2 border-t-2 border-[#2a2a4a] pt-4">
+              <p className="font-pixel text-[10px] text-[#ffd700]">
+                FEATURED PROJECTS
+              </p>
+              <ul className="space-y-2 text-lg text-[#c8c8ee] list-disc pl-5">
+                <li>
+                  <strong className="text-white">Fast Note:</strong>{" "}
+                  Lightweight Android notes app built for quick capture and
+                  clean daily workflows.
+                </li>
+                <li>
+                  <strong className="text-white">
+                    Android Firestore Authentication:
+                  </strong>{" "}
+                  Firebase Authentication and Cloud Firestore user session and
+                  data system.
+                </li>
+                <li>
+                  <strong className="text-white">Developer Portfolio:</strong>{" "}
+                  Interactive Next.js, TypeScript, and Tailwind CSS web
+                  application.
+                </li>
+                <li>
+                  <strong className="text-white">
+                    StudentCard &amp; MyNotes-App:
+                  </strong>{" "}
+                  Android mobile utility and CRUD note-management applications.
+                </li>
+              </ul>
+            </div>
+
+            <div className="pt-2 flex flex-wrap gap-3">
               <a
-                href="/resume.pdf"
+                href="/xavier_resume.pdf"
                 download
                 className="pixel-btn inline-block bg-[#39ff14] text-[#0d0d1a] font-pixel text-[10px] px-4 py-2.5"
               >
